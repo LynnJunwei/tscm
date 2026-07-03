@@ -9,7 +9,8 @@ from tscm.calculator.local_sensation.v1 import LocalSensationCalculator
 from tscm.calculator.overall_sensation.v1 import OverallSensationCalculator
 from tscm.calculator.local_comfort.v1 import LocalComfortCalculator
 from tscm.calculator.overall_comfort.v1 import OverallComfortCalculator
-from .config import HumanConfig, LocalSensationConfig, OverallSensationConfig, LocalComfortConfig, OverallComfortConfig
+from .config import HumanConfig, LocalSensationConfig, OverallSensationConfig, OverallComfortConfig
+from tscm.calculator.local_comfort import LocalComfortConfig
 
 
 class LocalSensationModel:
