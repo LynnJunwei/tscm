@@ -5,41 +5,37 @@ import pandas as pd
 import numpy as np
 
 from tscm.const import COEFFICIENT
-from tscm.config import LocalComfortConfig
+from . import LocalComfortConfig
 
 
 class LocalComfortCalculator:
     """
     A class for calculating local comfort based on local sensation and overall sensation.
     """
-    def __init__(self,
-                 local_sensation: pd.Series,
-                 overall_sensation: float,
-                 local_comfort_config: LocalComfortConfig = LocalComfortConfig()):
+    def __init__(self, local_comfort_config: LocalComfortConfig = LocalComfortConfig()):
         """
+        Args:
+            local_comfort_config: Configuration of local comfort calculation. Refer to class LocalComfortConfig.
+        """
+        self.config = local_comfort_config
+
+    def calculate(self, local_sensation: pd.Series, overall_sensation: float) -> pd.Series:
+        """
+        Calculate the local comfort based on local sensation and overall sensation.
+
         Args:
             local_sensation: A series of local sensations.
             overall_sensation: A float of overall sensation.
-            local_comfort_config: Configuration of local comfort calculation. Refer to class LocalComfortConfig.
-        """
-        self.local_sensation = local_sensation
-        self.overall_sensation = overall_sensation
-        self.config = local_comfort_config
-
-        self.body_parts = self.local_sensation.index
-
-    def get_local_comfort(self) -> pd.Series:
-        """
-        Calculate the local comfort based on local sensation and overall sensation.
 
         Returns:
             A series of local comfort.
         """
-        local_comfort = pd.Series(index=self.body_parts)
+        body_parts = local_sensation.index
+        local_comfort = pd.Series(index=body_parts)
 
-        for body_part in self.body_parts:
-            s1 = self.local_sensation[body_part]
-            s0 = self.overall_sensation
+        for body_part in body_parts:
+            s1 = local_sensation[body_part]
+            s0 = overall_sensation
             s0_abs = abs(s0)
             c31 = COEFFICIENT.loc['C31', body_part]
             c32 = COEFFICIENT.loc['C32', body_part]
@@ -71,13 +67,3 @@ class LocalComfortCalculator:
             local_comfort[body_part] = np.clip(local_comfort_i, -4, 4)
 
         return local_comfort
-
-    @property
-    def local_comfort(self) -> pd.Series:
-        """
-        Return the local comfort based on local sensation and overall sensation.
-
-        Returns:
-            A series of local comfort.
-        """
-        return self.get_local_comfort()
