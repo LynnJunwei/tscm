@@ -2,6 +2,8 @@
 import importlib
 from typing import Any
 
+from .local_comfort.config import LocalComfortConfig
+
 def get_calculator(name: str, version: str, config: Any):
     module_path = f".{name.lower()}.{version.lower()}"
     module_name = (f"{name.split('_')[0].capitalize()}"
@@ -14,5 +16,7 @@ def get_calculator(name: str, version: str, config: Any):
     except ImportError as e:
         raise e
 
-if __name__ == '__main__':
-    get_calculator("local_sensation", "v1", None)
+__all__ = [
+    "get_calculator",
+    "LocalComfortConfig"
+]

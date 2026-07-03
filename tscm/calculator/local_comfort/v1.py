@@ -5,8 +5,7 @@ import pandas as pd
 import numpy as np
 
 from tscm.const import COEFFICIENT
-from . import LocalComfortConfig
-
+from .config import LocalComfortConfig
 
 class LocalComfortCalculator:
     """
