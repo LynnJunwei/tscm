@@ -11,12 +11,14 @@ class LocalComfortCalculator:
     """
     A class for calculating local comfort based on local sensation and overall sensation.
     """
-    def __init__(self, local_comfort_config: LocalComfortConfig = LocalComfortConfig()):
+    def __init__(self, config: LocalComfortConfig | None = None):
         """
         Args:
-            local_comfort_config: Configuration of local comfort calculation. Refer to class LocalComfortConfig.
+            config: Configuration of local comfort calculation. Refer to class LocalComfortConfig.
         """
-        self.config = local_comfort_config
+        if config is None:
+            config = LocalComfortConfig()
+        self.config = config
 
     def calculate(self, local_sensation: pd.Series, overall_sensation: float) -> pd.Series:
         """
