@@ -4,7 +4,7 @@ import math
 import pandas as pd
 import numpy as np
 
-from tscm.const import COEFFICIENT
+from .constants import COEFFICIENT
 from .config import LocalComfortConfig
 
 class LocalComfortCalculator:
@@ -36,13 +36,14 @@ class LocalComfortCalculator:
             s1 = local_sensation[body_part]
             s0 = overall_sensation
             s0_abs = abs(s0)
-            c31 = COEFFICIENT.loc['C31', body_part]
-            c32 = COEFFICIENT.loc['C32', body_part]
-            c6 = COEFFICIENT.loc['C6', body_part]
-            c71 = COEFFICIENT.loc['C71', body_part]
-            c72 = COEFFICIENT.loc['C72', body_part]
-            c8 = COEFFICIENT.loc['C8', body_part]
-            n = COEFFICIENT.loc['n', body_part]
+            coefficients = COEFFICIENT[body_part]
+            c31 = coefficients['C31']
+            c32 = coefficients['C32']
+            c6 = coefficients['C6']
+            c71 = coefficients['C71']
+            c72 = coefficients['C72']
+            c8 = coefficients['C8']
+            n = coefficients['n']
             if not self.config.exponential:
                 n = 1
 
