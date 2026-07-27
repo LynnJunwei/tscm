@@ -1,22 +1,36 @@
 # -*- coding: utf-8 -*-
 import importlib
 from typing import Any
+from warnings import warn
 
-from .local_comfort.config import LocalComfortConfig
+from .local_comfort import LOCAL_COMFORT_CALCULATORS, LocalComfortConfig
 
-def get_calculator(name: str, version: str, config: Any):
-    module_path = f".{name.lower()}.{version.lower()}"
-    module_name = (f"{name.split('_')[0].capitalize()}"
-                   f"{name.split('_')[1].capitalize()}"
-                   f"Calculator")
-    try:
-        module = importlib.import_module(module_path, package='tscm.calculator')
-        calculator_cls = getattr(module, module_name)
-        return calculator_cls(config)
-    except ImportError as e:
-        raise e
+
+def _create(name, version, config, registry, default_version):
+    if version not in registry:
+        warn(
+            f"Version '{version}' not found for {name}. "
+            f"Using default version '{default_version}'.",
+            UserWarning,
+            stacklevel=3,
+        )
+        version = default_version
+    return registry[version](config)
+
+
+class Calculators:
+    @staticmethod
+    def local_comfort(version: str = 'v1', config: LocalComfortConfig | None = None):
+        return _create(
+            name='local comfort calculator',
+            version=version,
+            config=config,
+            registry=LOCAL_COMFORT_CALCULATORS,
+            default_version='v1'
+        )
+
 
 __all__ = [
-    "get_calculator",
-    "LocalComfortConfig"
+    "LocalComfortConfig",
+    "Calculators"
 ]
