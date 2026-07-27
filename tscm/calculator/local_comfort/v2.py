@@ -28,32 +28,42 @@ class LocalComfortCalculator:
         Calculate the local comfort based on local sensation and overall sensation.
 
         Args:
-            local_sensation: A series or dataframe of local sensations.
-            overall_sensation: A float or series of overall sensations.
+            local_sensation: A Series or DataFrame of local sensations.
+            overall_sensation: A float or Series of overall sensations.
 
         Returns:
-            A series or dataframe of local comfort.
+            A Series or DataFrame of local comfort.
         """
         # process input local sensations
-        is_local_sensation_series = isinstance(local_sensation, pd.Series)
-        if is_local_sensation_series:
-            local_sensation = local_sensation.to_frame().T
-        body_parts = local_sensation.columns
+        if isinstance(local_sensation, pd.Series):
+            body_parts = local_sensation.index
+            local_sensation_arr = local_sensation.to_numpy(dtype=float).reshape(1, -1)
+            is_local_sensation_series = True
+        elif isinstance(local_sensation, pd.DataFrame):
+            body_parts = local_sensation.columns
+            local_sensation_arr = local_sensation.to_numpy(dtype=float)
+            is_local_sensation_series = False
+        else:
+            raise ValueError("Input local sensations must be a Series or DataFrame.")
 
         # process input overall sensations
         if np.isscalar(overall_sensation):
-            overall_sensation = np.full((len(local_sensation), 1), float(overall_sensation))
-        elif len(overall_sensation) != len(local_sensation):
-            raise ValueError("Overall sensation length does not match number of samples.")
+            overall_sensation_arr = np.full((len(local_sensation), 1), float(overall_sensation)).reshape(-1, 1)
+        elif isinstance(overall_sensation, pd.Series):
+            if  len(overall_sensation) != len(local_sensation):
+                raise ValueError("Overall sensation length does not match number of samples.")
+            overall_sensation_arr = overall_sensation.to_numpy(dtype=float).reshape(-1, 1)
+        else:
+            raise ValueError("Input overall sensation must be a float or Series.")
 
         # process coefficients
         coefficients = self.coefficients.reindex(body_parts)
         if coefficients.isnull().values.any():
             raise ValueError("Input local sensations from unknown body parts.")
 
-        # vectorize parameters for calculation
-        s1 = local_sensation.to_numpy(dtype=float)
-        s0 = np.asarray(overall_sensation, dtype=float).reshape(-1, 1)
+        # prepare parameters for calculation
+        s1 = local_sensation_arr
+        s0 = overall_sensation_arr
         s0_abs = np.abs(s0)
 
         C31 = coefficients['C31'].to_numpy()
