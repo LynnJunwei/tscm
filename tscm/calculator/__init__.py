@@ -4,6 +4,7 @@ from typing import Any
 from warnings import warn
 
 from .local_comfort import LOCAL_COMFORT_CALCULATORS, LocalComfortConfig
+from .overall_comfort import OVERALL_COMFORT_CALCULATORS, OverallComfortConfig
 
 
 def _create(name, version, config, registry, default_version):
@@ -29,8 +30,19 @@ class Calculators:
             default_version='v1'
         )
 
+    @staticmethod
+    def overall_comfort(version: str = 'v1', config: OverallComfortConfig | None = None):
+        return _create(
+            name='overall comfort calculator',
+            version=version,
+            config=config,
+            registry=OVERALL_COMFORT_CALCULATORS,
+            default_version='v1'
+        )
+
 
 __all__ = [
     "LocalComfortConfig",
+    "OverallComfortConfig",
     "Calculators"
 ]
