@@ -4,7 +4,6 @@ import numpy as np
 
 from .config import OverallComfortConfig
 
-
 class OverallComfortCalculator:
     """
     A class for calculating overall comfort based on local comfort.
