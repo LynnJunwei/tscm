@@ -15,7 +15,7 @@ class OverallComfortCalculator:
             config: Configuration of overall comfort calculation. Refer to class OverallComfortConfig.
         """
         if config is None:
-            self.config = OverallComfortConfig()
+            config = OverallComfortConfig()
         self.config = config
 
     def calculate(self, local_comfort: pd.Series) -> float:
@@ -31,23 +31,23 @@ class OverallComfortCalculator:
 
         local_comfort_sorted = local_comfort.sort_values(ascending=True)
         if self.config.is_controlled or self.config.is_transient:
-            if self.are_hands_feet_lowest():
-                overall_comfort = np.mean(local_comfort_sorted.iloc[0] +
-                                          local_comfort_sorted.iloc[2] +
-                                          local_comfort_sorted.iloc[-1])
+            if self.are_hands_feet_lowest(local_comfort):
+                overall_comfort = np.mean([local_comfort_sorted.iloc[0],
+                                          local_comfort_sorted.iloc[2],
+                                          local_comfort_sorted.iloc[-1]])
             else:
-                overall_comfort = np.mean(local_comfort_sorted.iloc[0] +
-                                          local_comfort_sorted.iloc[1] +
-                                          local_comfort_sorted.iloc[-1])
+                overall_comfort = np.mean([local_comfort_sorted.iloc[0],
+                                          local_comfort_sorted.iloc[1],
+                                          local_comfort_sorted.iloc[-1]])
         else:
-            if self.are_hands_feet_lowest():
-                overall_comfort = np.mean(local_comfort_sorted.iloc[0] +
-                                          local_comfort_sorted.iloc[2])
+            if self.are_hands_feet_lowest(local_comfort):
+                overall_comfort = np.mean([local_comfort_sorted.iloc[0],
+                                          local_comfort_sorted.iloc[2]])
             else:
-                overall_comfort = np.mean(local_comfort_sorted.iloc[0] +
-                                          local_comfort_sorted.iloc[1])
+                overall_comfort = np.mean([local_comfort_sorted.iloc[0],
+                                          local_comfort_sorted.iloc[1]])
 
-        return overall_comfort
+        return float(overall_comfort)
 
     @ staticmethod
     def are_hands_feet_lowest(local_comfort) -> bool:
