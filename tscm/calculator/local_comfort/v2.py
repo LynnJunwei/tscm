@@ -14,9 +14,7 @@ class LocalComfortCalculator:
         Args:
             config: Configuration of local comfort calculation. Refer to class LocalComfortConfig.
         """
-        if config is None:
-            config = LocalComfortConfig()
-        self.config = config
+        self.config = config or LocalComfortConfig()
         self.coefficients = pd.DataFrame(COEFFICIENT).T
 
     def calculate(
@@ -38,23 +36,26 @@ class LocalComfortCalculator:
         if isinstance(local_sensation, pd.Series):
             body_parts = local_sensation.index
             local_sensation_arr = local_sensation.to_numpy(dtype=float).reshape(1, -1)
+            n_samples = 1
             is_local_sensation_series = True
         elif isinstance(local_sensation, pd.DataFrame):
             body_parts = local_sensation.columns
             local_sensation_arr = local_sensation.to_numpy(dtype=float)
+            n_samples = len(local_sensation)
             is_local_sensation_series = False
         else:
             raise ValueError("Input local sensations must be a Series or DataFrame.")
 
         # process input overall sensations
         if np.isscalar(overall_sensation):
-            overall_sensation_arr = np.full((len(local_sensation), 1), float(overall_sensation)).reshape(-1, 1)
+            overall_sensation_arr = np.full((n_samples, 1), float(overall_sensation)).reshape(-1, 1)
         elif isinstance(overall_sensation, pd.Series):
-            if  len(overall_sensation) != len(local_sensation):
+            if  len(overall_sensation) != n_samples:
                 raise ValueError("Overall sensation length does not match number of samples.")
             overall_sensation_arr = overall_sensation.to_numpy(dtype=float).reshape(-1, 1)
         else:
             raise ValueError("Input overall sensation must be a float or Series.")
+        print(overall_sensation_arr.shape)
 
         # process coefficients
         coefficients = self.coefficients.reindex(body_parts)
@@ -94,11 +95,18 @@ class LocalComfortCalculator:
                 + max_comfort
         )
 
+        local_comfort = np.clip(local_comfort, -4, 4)
+
         # return as DataFrame or Series
-        local_comfort = pd.DataFrame(
-            np.clip(local_comfort, -4, 4),
+        if is_local_sensation_series:
+            return pd.Series(
+                local_comfort[0],
+                index=body_parts,
+                name=local_sensation.name
+            )
+
+        return pd.DataFrame(
+            local_comfort,
             index=local_sensation.index,
             columns=body_parts,
         )
-
-        return local_comfort.iloc[0] if is_local_sensation_series else local_comfort
