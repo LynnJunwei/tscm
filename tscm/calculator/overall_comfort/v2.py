@@ -1,7 +1,6 @@
 # -*- coding: utf-8 -*-
 import pandas as pd
 import numpy as np
-from typing_extensions import override
 
 from .config import OverallComfortConfig
 
@@ -39,6 +38,7 @@ class OverallComfortCalculator:
             is_local_comfort_series = False
         else:
             raise ValueError("Input local comfort must be a Series or DataFrame.")
+
         local_comfort_sorted = np.sort(local_comfort_arr, axis=1)
         body_parts_sorted = body_parts[np.argsort(local_comfort_arr, axis=1)]
 
@@ -46,12 +46,12 @@ class OverallComfortCalculator:
         are_feet_lowest = np.char.endswith(body_parts_sorted[:, :2], "Foot")
         are_hands_feet_lowest = np.all(are_hands_lowest, axis=1) | np.all(are_feet_lowest, axis=1)
 
+        lowest_comfort = local_comfort_sorted[:, 0]
         second_lowest_comfort = np.where(
             are_hands_feet_lowest,
             local_comfort_sorted[:, 2],
             local_comfort_sorted[:, 1]
         )
-        lowest_comfort = local_comfort_sorted[:, 0]
 
         if self.config.is_controlled or self.config.is_transient:
             highest_comfort = local_comfort_sorted[:, -1]

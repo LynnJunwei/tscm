@@ -55,7 +55,6 @@ class LocalComfortCalculator:
             overall_sensation_arr = overall_sensation.to_numpy(dtype=float).reshape(-1, 1)
         else:
             raise ValueError("Input overall sensation must be a float or Series.")
-        print(overall_sensation_arr.shape)
 
         # process coefficients
         coefficients = self.coefficients.reindex(body_parts)
