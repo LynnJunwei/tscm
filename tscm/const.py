@@ -3,7 +3,7 @@ import pandas as pd
 from pathlib import Path
 
 
-BODY_NAMES = [
+BODY_PARTS = [
     "Head", "Neck", "Chest", "Back", "Pelvis",
     "LUpperArm", "LLowerArm", "LHand",
     "RUpperArm", "RLowerArm", "RHand",
@@ -15,14 +15,14 @@ DOMINANT_BODY_PARTS = ["Chest", "Back", "Pelvis"]
 
 MEAN_TSK_BODY_PARTS = {
     3: ["Chest", "Leg", "LowerArm"],
-    4: ["Chest", "Arm", "Thigh", "Leg"],
+    4: ["Chest", "UpperArm", "Thigh", "Leg"],
     7: ["Head", "Pelvis", "LowerArm", "Hand", "Thigh", "Leg", "Foot"],
     8: ["Head", "Chest", "Back", "UpperArm", "LowerArm", "Hand", "Thigh", "Leg"],
 }
 
 MEAN_TSK_COEFFICIENT = {
     3: [0.50, 0.36, 0.14],
-    4: [0.30, 0.20, 0.20, 0.20],
+    4: [0.30, 0.30, 0.20, 0.20],
     7: [0.07, 0.35, 0.14, 0.05, 0.19, 0.13, 0.07],
     8: [0.07, 0.175, 0.175, 0.07, 0.07, 0.05, 0.19, 0.20],
 }
@@ -54,8 +54,8 @@ SETPOINT_INDEX_DICT = {
 
 
 LIMIT_TYPE_DICT = {
-    'lower': -1,
-    'upper': 1,
+    'vmin': -1,
+    'vmax': 1,
     'neutral': 0
 }
 
