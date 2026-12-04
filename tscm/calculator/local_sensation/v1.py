@@ -67,7 +67,7 @@ class LocalSensationCalculator:
         for body_part_needed in body_parts_needed:
             skin_temperature_needed = skin_temperature[skin_temperature.index.str.endswith(body_part_needed)]
 
-            if not all(skin_temperature.isna()):
+            if not all(skin_temperature_needed.isna()):
                 skin_temperature_for_mean[body_part_needed] = np.mean(skin_temperature_needed)
             else:
                 raise ValueError('Body part: {} are missing!'.format(body_part_needed) +
