@@ -29,35 +29,27 @@ class OverallComfortCalculator:
         """
 
         local_comfort_sorted = local_comfort.sort_values(ascending=True)
+
+        lowest_comfort = local_comfort_sorted.iloc[0]
+        second_lowest_comfort = local_comfort_sorted.iloc[1]
+
+        if self._are_hands_feet_lowest(local_comfort_sorted):
+            second_lowest_comfort = local_comfort_sorted.iloc[2]
+
         if self.config.is_controlled or self.config.is_transient:
-            if self.are_hands_feet_lowest(local_comfort):
-                overall_comfort = np.mean([local_comfort_sorted.iloc[0],
-                                          local_comfort_sorted.iloc[2],
-                                          local_comfort_sorted.iloc[-1]])
-            else:
-                overall_comfort = np.mean([local_comfort_sorted.iloc[0],
-                                          local_comfort_sorted.iloc[1],
-                                          local_comfort_sorted.iloc[-1]])
+            highest_comfort = local_comfort_sorted.iloc[-1]
+            overall_comfort = (lowest_comfort + second_lowest_comfort + highest_comfort) / 3
         else:
-            if self.are_hands_feet_lowest(local_comfort):
-                overall_comfort = np.mean([local_comfort_sorted.iloc[0],
-                                          local_comfort_sorted.iloc[2]])
-            else:
-                overall_comfort = np.mean([local_comfort_sorted.iloc[0],
-                                          local_comfort_sorted.iloc[1]])
+            overall_comfort = (lowest_comfort + second_lowest_comfort) / 2
 
         return float(overall_comfort)
 
     @ staticmethod
-    def are_hands_feet_lowest(local_comfort) -> bool:
+    def _are_hands_feet_lowest(local_comfort_sorted) -> bool:
         """
         Determine if the most extreme comfort in a given sorted comfort series are from the hands or feet.
         """
-        if len(local_comfort) < 2:
-            return False
-        local_comfort_sorted = local_comfort.sort_values(ascending=True)
-
         body_parts_sorted = local_comfort_sorted.index
-        are_hands_most_lowest = body_parts_sorted[0].endswith("Hand") and body_parts_sorted[1].endswith("Hand")
-        are_feet_most_lowest = body_parts_sorted[0].endswith("Foot") and body_parts_sorted[1].endswith("Foot")
-        return are_hands_most_lowest or are_feet_most_lowest
+        are_hands_lowest = body_parts_sorted[0].endswith("Hand") and body_parts_sorted[1].endswith("Hand")
+        are_feet_lowest = body_parts_sorted[0].endswith("Foot") and body_parts_sorted[1].endswith("Foot")
+        return are_hands_lowest or are_feet_lowest
