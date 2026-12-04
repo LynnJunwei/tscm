@@ -9,8 +9,8 @@ from tscm.calculator.local_sensation.v1 import LocalSensationCalculator
 from tscm.calculator.overall_sensation.v1 import OverallSensationCalculator
 from tscm.calculator.local_comfort.v1 import LocalComfortCalculator
 from tscm.calculator.overall_comfort.v1 import OverallComfortCalculator
-from .config import HumanConfig, LocalSensationConfig, OverallSensationConfig, OverallComfortConfig
-from tscm.calculator.local_comfort import LocalComfortConfig
+from .config import HumanConfig, LocalSensationConfig, OverallSensationConfig
+from tscm.calculator import LocalComfortConfig, OverallComfortConfig
 
 
 class LocalSensationModel:
@@ -227,7 +227,7 @@ class LocalComfortModel:
         local_comfort_model = LocalComfortCalculator(
             local_sensation=self.local_sensation.loc[i, :],
             overall_sensation=self.overall_sensation.loc[i],
-            local_comfort_config=self.local_comfort_config
+            config=self.local_comfort_config
         )
         local_comfort_i = local_comfort_model.local_comfort
         q.put((i, local_comfort_i))
